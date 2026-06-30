@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MegaMart — India's Favourite Shopping Destination</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- TOP STRIP -->
+<div class="top-strip">
+  <span>🚚 Free delivery on orders above ₹499</span>
+  <span>|</span>
+  <span>📱 Download MegaMart App</span>
+  <span>|</span>
+  <span>⭐ 2 Crore+ Happy Customers</span>
+</div>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-logo" onclick="showSection('home')">
+    <span class="logo-mega">Mega</span><span class="logo-mart">Mart</span>
+  </div>
+  <div class="nav-search">
+    <input type="text" id="searchInput" placeholder="Search products, brands and more..." oninput="searchProducts()"/>
+    <button class="search-btn" onclick="searchProducts()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </button>
+  </div>
+  <div class="nav-actions">
+    <div class="nav-action" onclick="showSection('auth')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="userLabel">Login</span>
+    </div>
+    <div class="nav-action" onclick="showSection('wishlist')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Wishlist</span>
+    </div>
+    <div class="nav-action cart-action" onclick="showSection('cart')">
+      <div class="cart-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span class="cart-badge" id="cartCount">0</span>
+      </div>
+      <span>Cart</span>
+    </div>
+  </div>
+</header>
+
+<!-- CATEGORY NAV -->
+<nav class="cat-nav">
+  <a onclick="filterCategory('all')">All</a>
+  <a onclick="filterCategory('Electronics')">📱 Electronics</a>
+  <a onclick="filterCategory('Fashion')">👗 Fashion</a>
+  <a onclick="filterCategory('Grocery')">🛒 Grocery</a>
+  <a onclick="filterCategory('Furniture')">🛋️ Furniture</a>
+  <a onclick="filterCategory('Beauty')">💄 Beauty</a>
+  <a onclick="filterCategory('Sports')">⚽ Sports</a>
+  <a onclick="filterCategory('Toys')">🧸 Toys</a>
+  <a onclick="filterCategory('Books')">📚 Books</a>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="section active">
+
+  <!-- PROMO BANNERS -->
+  <div class="promo-banners">
+    <div class="promo-card promo-main">
+      <div class="promo-content">
+        <span class="promo-tag">Big Sale</span>
+        <h2>Up to 70% Off<br/>on Top Brands</h2>
+        <p>Electronics · Fashion · Home</p>
+        <button onclick="filterCategory('all')">Explore Deals</button>
+      </div>
+      <div class="promo-visual">
+        <div class="floating-card">📱<br/><small>₹12,999</small></div>
+        <div class="floating-card" style="margin-top:30px">💻<br/><small>₹49,999</small></div>
+        <div class="floating-card">🎧<br/><small>₹2,999</small></div>
+      </div>
+    </div>
+    <div class="promo-side">
+      <div class="promo-small promo-fashion" onclick="filterCategory('Fashion')">
+        <div>
+          <span class="promo-tag-sm">New Arrivals</span>
+          <h3>Fashion<br/>Deals</h3>
+          <p>From ₹299</p>
+        </div>
+        <span class="promo-emoji">👗</span>
+      </div>
+      <div class="promo-small promo-grocery" onclick="filterCategory('Grocery')">
+        <div>
+          <span class="promo-tag-sm">Daily Essentials</span>
+          <h3>Grocery<br/>& More</h3>
+          <p>Save up to 30%</p>
+        </div>
+        <span class="promo-emoji">🛒</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <div class="features-bar">
+    <div class="feature"><span>🚚</span><div><strong>Free Delivery</strong><p>On orders ₹499+</p></div></div>
+    <div class="feature"><span>🔄</span><div><strong>Easy Returns</strong><p>30-day policy</p></div></div>
+    <div class="feature"><span>🔒</span><div><strong>Secure Payment</strong><p>100% protected</p></div></div>
+    <div class="feature"><span>🎧</span><div><strong>24/7 Support</strong><p>Always here for you</p></div></div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="section-wrap">
+    <div class="section-head"><h2>Shop by Category</h2></div>
+    <div class="cat-grid">
+      <div class="cat-pill" onclick="filterCategory('Electronics')"><span>📱</span>Electronics</div>
+      <div class="cat-pill" onclick="filterCategory('Fashion')"><span>👗</span>Fashion</div>
+      <div class="cat-pill" onclick="filterCategory('Grocery')"><span>🛒</span>Grocery</div>
+      <div class="cat-pill" onclick="filterCategory('Furniture')"><span>🛋️</span>Furniture</div>
+      <div class="cat-pill" onclick="filterCategory('Beauty')"><span>💄</span>Beauty</div>
+      <div class="cat-pill" onclick="filterCategory('Sports')"><span>⚽</span>Sports</div>
+      <div class="cat-pill" onclick="filterCategory('Toys')"><span>🧸</span>Toys</div>
+      <div class="cat-pill" onclick="filterCategory('Books')"><span>📚</span>Books</div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="section-wrap">
+    <div class="section-head">
+      <h2>🔥 Today's Best Deals</h2>
+      <a onclick="filterCategory('all')" class="see-all">View All →</a>
+    </div>
+    <div class="products-grid" id="productsGrid">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading amazing deals...</p>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- CART -->
+<section id="cart" class="section">
+  <div class="page-container">
+    <h2 class="page-title">🛒 Your Cart</h2>
+    <div class="cart-layout">
+      <div id="cartItems" class="cart-items-col"></div>
+      <div id="cartSummary" class="cart-summary-col"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WISHLIST -->
+<section id="wishlist" class="section">
+  <div class="page-container">
+    <h2 class="page-title">❤️ My Wishlist</h2>
+    <div class="products-grid" id="wishlistGrid">
+      <div class="empty-state">
+        <div class="empty-emoji">❤️</div>
+        <h3>Your wishlist is empty</h3>
+        <p>Save items you love to buy them later</p>
+        <button class="btn-primary" onclick="showSection('home')">Explore Products</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTH -->
+<section id="auth" class="section">
+  <div class="auth-wrap">
+    <div class="auth-left">
+      <h1>India's Most Trusted Shopping Platform</h1>
+      <p>Get access to millions of products at the best prices</p>
+      <ul>
+        <li>✅ Exclusive member discounts</li>
+        <li>✅ Track your orders easily</li>
+        <li>✅ Save items to wishlist</li>
+        <li>✅ Fast & secure checkout</li>
+      </ul>
+    </div>
+    <div class="auth-right">
+      <div class="auth-box">
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+          <button class="auth-tab" onclick="switchTab('register')">Register</button>
+        </div>
+        <div id="loginForm">
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="Enter your email"/>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter your password"/>
+          </div>
+          <button class="btn-primary full" onclick="login()">Login Securely</button>
+          <p class="auth-switch">New here? <a onclick="switchTab('register')">Create Account</a></p>
+        </div>
+        <div id="registerForm" style="display:none">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="Your full name"/>
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="regEmail" placeholder="Your email"/>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="regPassword" placeholder="Create a strong password"/>
+          </div>
+          <button class="btn-primary full" onclick="register()">Create Account</button>
+          <p class="auth-switch">Already a member? <a onclick="switchTab('login')">Login</a></p>
+        </div>
+        <div id="authMessage"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDERS -->
+<section id="orders" class="section">
+  <div class="page-container">
+    <h2 class="page-title">📦 My Orders</h2>
+    <div id="ordersList">
+      <div class="empty-state">
+        <div class="empty-emoji">📦</div>
+        <h3>No orders yet</h3>
+        <p>Your orders will appear here after you make a purchase</p>
+        <button class="btn-primary" onclick="showSection('home')">Start Shopping</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo"><span>Mega</span>Mart</div>
+      <p>India's most trusted online shopping platform. Shop millions of products at unbeatable prices.</p>
+    </div>
+    <div class="footer-links">
+      <div><h4>Company</h4><ul><li>About Us</li><li>Careers</li><li>Press</li><li>Blog</li></ul></div>
+      <div><h4>Help</h4><ul><li>Payments</li><li>Shipping</li><li>Returns</li><li>FAQ</li></ul></div>
+      <div><h4>Policy</h4><ul><li>Privacy Policy</li><li>Terms of Use</li><li>Security</li></ul></div>
+      <div><h4>Social</h4><ul><li>Facebook</li><li>Instagram</li><li>Twitter</li><li>YouTube</li></ul></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 MegaMart.com — All rights reserved</p>
+    <p>Made with ❤️ in India</p>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+<div id="quickView" class="quick-view-overlay" onclick="closeQuickView()">
+  <div class="quick-view-box" onclick="event.stopPropagation()">
+    <button class="qv-close" onclick="closeQuickView()">✕</button>
+    <div id="quickViewContent"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
