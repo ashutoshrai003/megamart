@@ -13,7 +13,7 @@ public interface ProductService {
     List<ProductDTO> getAllProducts();
 
     List<ProductDTO> getProductsByCategory(
-            Long categoryId);
+            String categoryName);
 
     List<ProductDTO> searchProducts(String name);
 

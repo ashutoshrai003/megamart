@@ -85,14 +85,14 @@ public class ProductServiceImpl
 
     @Override
     public List<ProductDTO> getProductsByCategory(
-            Long categoryId) {
+            String categoryName) {
         return productRepository
-                .findByCategoryId(categoryId)
+                .findByCategoryNameIgnoreCase(categoryName)
                 .stream()
                 .map(product -> {
                     ProductDTO dto = modelMapper
                             .map(product, ProductDTO.class);
-                    dto.setCategoryId(categoryId);
+
                     return dto;
                 })
                 .collect(Collectors.toList());

@@ -21,19 +21,28 @@ function showSection(id) {
 
 // PRODUCTS
 async function loadProducts() {
-  try {
-    const res = await fetch(`${API}/api/products`);
-    const data = await res.json();
-    if (data.success && data.data && data.data.length > 0) {
-      allProducts = data.data.map(p => ({
-        ...p,
-        categoryName: p.category?.name || 'General',
-        discount: p.discountedPrice ? Math.round((1 - p.discountedPrice/p.price)*100) : 0
-      }));
-      renderProducts(allProducts);
-    } else { renderProducts([]); }
-  } catch (e) { renderProducts([]); }
-}
+    try {
+        const res = await fetch(`${API}/api/products`);
+        const data = await res.json();
+        if (data.success && data.data &&
+            data.data.length > 0) {
+            allProducts = data.data.map(p => ({
+                ...p,
+                categoryName: p.categoryName ||
+                    p.category?.name || 'General',
+                discount: p.discountedPrice ?
+                    Math.round((1 - p.discountedPrice
+                    /p.price)*100) : 0
+            }));
+            renderProducts(allProducts);
+        } else {
+            loadDemo();
+        }
+    } catch(e) {
+        console.log('Error:', e);
+        loadDemo();
+    }
+    }
 
 function loadDemo() {
   allProducts = [
@@ -104,18 +113,27 @@ function renderProducts(products) {
   }).join('');
 }
 
-function filterCategory(cat) {
-  showSection('home');
-  const filtered = cat === 'all'
-    ? allProducts
-    : allProducts.filter(p => {
-        const catName = p.categoryName || p.category?.name || p.category || '';
-        return catName.toLowerCase() === cat.toLowerCase();
-      });
-  renderProducts(filtered);
-  document.querySelector('.section-head h2').textContent =
-    cat === 'all' ? "🔥 Today's Best Deals" : `${getEmoji(cat)} ${cat}`;
-  document.querySelector('.section-wrap').scrollIntoView({behavior:'smooth'});
+async function filterCategory(cat) {
+    showSection('home');
+    if (cat === 'all') {
+        renderProducts(allProducts);
+        document.querySelector('.section-head h2').textContent = "🔥 Today's Best Deals";
+        document.querySelector('.section-wrap').scrollIntoView({behavior:'smooth'});
+        return;
+    }
+    try {
+        const res = await fetch(API + '/api/products/category/' + cat);
+        const data = await res.json();
+        if (data.success && data.data.length > 0) {
+            renderProducts(data.data);
+        } else {
+            renderProducts([]);
+        }
+    } catch(e) {
+        renderProducts([]);
+    }
+    document.querySelector('.section-head h2').textContent = getEmoji(cat) + ' ' + cat;
+    document.querySelector('.section-wrap').scrollIntoView({behavior:'smooth'});
 }
 
 function searchProducts() {
@@ -249,18 +267,126 @@ function removeItem(i) {
 }
 
 function placeOrder() {
-  if (!token) { showToast('⚠️ Please login first!'); showSection('auth'); return; }
-  cart = [];
-  localStorage.setItem('mm_cart', JSON.stringify(cart));
-  updateCartCount();
-  showSection('orders');
-  document.getElementById('ordersList').innerHTML = `
-    <div style="background:white;border-radius:16px;padding:48px;text-align:center;border:1px solid #e5e7eb">
-      <div style="font-size:64px;margin-bottom:16px">🎉</div>
-      <h3 style="font-size:22px;font-weight:800;color:#16a34a;margin-bottom:8px">Order Placed Successfully!</h3>
-      <p style="color:#6b7280">Your order has been confirmed and will be delivered in 3-5 business days.</p>
-    </div>`;
-  showToast('🎉 Order placed successfully!');
+    if (!token) {
+        showToast('⚠️ Please login first!');
+        showSection('auth');
+        return;
+    }
+
+    // Payment Modal dikhao
+    const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+    const disc = total > 499 ? Math.round(total * 0.1) : 0;
+    const finalAmount = total - disc;
+
+    // Modal HTML
+    document.getElementById('ordersList').innerHTML = `
+        <div style="background:white;border-radius:16px;padding:32px;max-width:480px;margin:40px auto;box-shadow:0 4px 20px rgba(0,0,0,0.1)">
+            <h2 style="font-size:22px;font-weight:700;margin-bottom:24px;color:#1a1a1a">
+                🛒 Choose Payment Method
+            </h2>
+
+            <div style="background:#f8f9fa;border-radius:12px;padding:16px;margin-bottom:24px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                    <span style="color:#666">Total Amount</span>
+                    <span style="font-weight:600">₹${finalAmount.toLocaleString()}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:#16a34a">You Save</span>
+                    <span style="color:#16a34a;font-weight:600">₹${disc.toLocaleString()}</span>
+                </div>
+            </div>
+
+            <!-- Razorpay Button -->
+            <button onclick="payWithRazorpay(${finalAmount})"
+                style="width:100%;padding:16px;background:linear-gradient(135deg,#528FF0,#3b5fc4);
+                color:white;border:none;border-radius:12px;font-size:16px;
+                font-weight:600;cursor:pointer;margin-bottom:12px;
+                display:flex;align-items:center;justify-content:center;gap:8px">
+                💳 Pay Online (UPI / Card / NetBanking)
+            </button>
+
+            <!-- COD Button -->
+            <button onclick="payWithCOD()"
+                style="width:100%;padding:16px;background:linear-gradient(135deg,#16a34a,#15803d);
+                color:white;border:none;border-radius:12px;font-size:16px;
+                font-weight:600;cursor:pointer;
+                display:flex;align-items:center;justify-content:center;gap:8px">
+                🚚 Cash on Delivery (COD)
+            </button>
+
+            <p style="text-align:center;color:#999;font-size:12px;margin-top:16px">
+                🔒 100% Secure Payment
+            </p>
+        </div>
+    `;
+    showSection('orders');
+}
+
+// Razorpay Payment
+
+async function payWithRazorpay(amount) {
+    try {
+        const options = {
+            key: 'rzp_test_T9orsCFwjDY2K7',
+            amount: amount * 100,
+            currency: 'INR',
+            name: 'MegaMart',
+            description: 'Order Payment',
+            handler: function(response) {
+                cart = [];
+                localStorage.setItem('mm_cart',
+                    JSON.stringify(cart));
+                updateCartCount();
+                document.getElementById(
+                    'ordersList').innerHTML = `
+                    <div style="text-align:center;
+                    padding:48px">
+                        <div style="font-size:64px">
+                            🎉</div>
+                        <h3 style="color:#16a34a">
+                            Payment Successful!</h3>
+                        <p>Payment ID:
+                        ${response.razorpay_payment_id}
+                        </p>
+                        <p>Order confirmed! Delivered
+                        in 3-5 business days.</p>
+                    </div>`;
+                showToast('🎉 Payment Successful!');
+            },
+            prefill: {
+                name: 'Customer',
+                email: 'customer@megamart.com'
+            },
+            theme: { color: '#f97316' }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+
+    } catch(e) {
+        showToast('❌ Error: ' + e.message);
+    }
+}
+
+
+
+// Cash on Delivery
+function payWithCOD() {
+    cart = [];
+    localStorage.setItem('mm_cart', JSON.stringify(cart));
+    updateCartCount();
+    document.getElementById('ordersList').innerHTML = `
+        <div style="background:white;border-radius:16px;padding:48px;text-align:center;max-width:480px;margin:40px auto">
+            <div style="font-size:64px;margin-bottom:16px">🎉</div>
+            <h3 style="font-size:22px;font-weight:800;color:#16a34a;margin-bottom:8px">
+                Order Placed Successfully!
+            </h3>
+            <p style="color:#6b7280">Cash on Delivery selected.</p>
+            <p style="color:#6b7280">Your order will be delivered in 3-5 business days.</p>
+        </div>
+    `;
+    showSection('orders');
+    showToast('🚚 Order placed with COD!');
 }
 
 // WISHLIST

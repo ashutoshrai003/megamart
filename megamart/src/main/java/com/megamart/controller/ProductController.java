@@ -55,19 +55,17 @@ public class ProductController {
                         productService
                                 .getProductById(id)));
     }
-
-    @GetMapping("/category/{categoryId}")
-    public ResponseEntity<ApiResponse>
-    getProductsByCategory(
-            @PathVariable Long categoryId) {
+    @GetMapping("/category/{categoryName}")
+    public ResponseEntity<ApiResponse> getProductsByCategory(
+            @PathVariable String categoryName) {
         return ResponseEntity.ok(
                 new ApiResponse(
                         "Products fetched successfully!",
                         true,
-                        productService
-                                .getProductsByCategory(
-                                        categoryId)));
+                        productService.getProductsByCategory(
+                                categoryName)));
     }
+
 
     @GetMapping("/search")
     public ResponseEntity<ApiResponse>

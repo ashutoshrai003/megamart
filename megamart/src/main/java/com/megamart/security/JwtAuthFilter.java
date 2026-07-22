@@ -24,11 +24,16 @@ public class JwtAuthFilter
 
     @Override
     protected void doFilterInternal(
+
             HttpServletRequest request,
             HttpServletResponse response,
             FilterChain filterChain)
             throws ServletException, IOException {
-
+        String path = request.getServletPath();
+        if (path.startsWith("/api/payment")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         final String authHeader =
                 request.getHeader("Authorization");
         final String jwt;

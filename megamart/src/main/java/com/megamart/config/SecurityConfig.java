@@ -36,7 +36,9 @@ public class SecurityConfig {
                                 "/",
                                 "/*.html",
                                 "/*.css",
-                                "/*.js"
+                                "/*.js",
+                              "/api/payment/**"
+
                         ).permitAll()
                         .requestMatchers(
                                 "/api/admin/**"
